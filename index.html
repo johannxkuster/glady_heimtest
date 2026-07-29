@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Профиль копинг-стратегий по Э. Хейму</title>
+  <style>
+    :root{
+      --bg:#f5f3ff;
+      --card:#ffffff;
+      --ink:#201a32;
+      --muted:#6d6680;
+      --line:#e7e1f2;
+      --accent:#7057d9;
+      --accent-2:#a28df0;
+      --good:#4f9d69;
+      --mid:#d3a62f;
+      --bad:#b86478;
+      --shadow:0 12px 40px rgba(59,42,107,.09);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:linear-gradient(160deg,#f7f5ff 0%,#f3f7fb 100%);
+      color:var(--ink);
+    }
+    button,input{font:inherit}
+    .app{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+    .hero{
+      padding:30px;
+      border-radius:30px;
+      background:linear-gradient(135deg,#2d2148,#7257d9);
+      color:white;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+    }
+    .eyebrow{font-size:13px;letter-spacing:.11em;text-transform:uppercase;opacity:.72;font-weight:800}
+    h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:10px 0 12px}
+    .hero p{max-width:760px;margin:0;opacity:.88;line-height:1.55}
+    .panel{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+      margin-top:16px;
+    }
+    .context-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    .context-btn{
+      border:1px solid var(--line);
+      background:#faf9ff;
+      padding:18px 14px;
+      border-radius:18px;
+      cursor:pointer;
+      text-align:left;
+      transition:.2s ease;
+    }
+    .context-btn:hover{transform:translateY(-2px);border-color:#b7a9ec}
+    .context-btn.active{background:#eee9ff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(112,87,217,.1)}
+    .context-btn b{display:block;font-size:16px;margin-bottom:4px}
+    .context-btn span{font-size:13px;color:var(--muted)}
+    .toolbar{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+    .progress-wrap{flex:1;min-width:220px}
+    .progress-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px}
+    .progress{height:10px;background:#ece8f4;border-radius:999px;overflow:hidden}
+    .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#9f86ef);transition:.25s}
+    .btn{
+      border:0;border-radius:14px;padding:11px 16px;font-weight:800;cursor:pointer;
+      background:var(--accent);color:#fff;
+    }
+    .btn.secondary{background:#f0ecfa;color:var(--ink)}
+    .btn.danger{background:#f6e7eb;color:#7d3044}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .section-title{margin:0 0 6px;font-size:24px}
+    .section-sub{margin:0;color:var(--muted);line-height:1.45}
+    .question{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      margin-top:14px;
+      background:#fff;
+    }
+    .q-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-bottom:8px}
+    .q-text{font-size:17px;line-height:1.45;font-weight:700}
+    .scale{
+      display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:15px
+    }
+    .scale label{
+      cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
+      border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;
+      color:var(--muted);font-size:11px;transition:.15s;
+    }
+    .scale input{display:none}
+    .scale label:has(input:checked){background:#eee9ff;border-color:var(--accent);color:var(--ink);font-weight:800}
+    .scale strong{font-size:17px;color:var(--ink)}
+    .note{
+      background:#fff9e9;border:1px solid #f0ddb1;color:#6e5721;
+      border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.45;margin-top:16px
+    }
+    .results{display:none}
+    .result-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+    .metric{padding:17px;border:1px solid var(--line);border-radius:18px;background:#fbfaff}
+    .metric b{font-size:13px;color:var(--muted)}
+    .metric strong{display:block;font-size:30px;margin-top:5px}
+    .bar-row{margin-top:14px}
+    .bar-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px}
+    .bar{height:12px;background:#eeeaf4;border-radius:999px;overflow:hidden}
+    .bar > div{height:100%;border-radius:999px}
+    .strategy-card{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+    .strategy-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .badge{font-size:11px;padding:5px 8px;border-radius:999px;font-weight:800;white-space:nowrap}
+    .adaptive{background:#e6f4eb;color:#2e6842}
+    .relative{background:#fff3cf;color:#765b14}
+    .maladaptive{background:#f7e5ea;color:#833247}
+    .small{font-size:12px;color:var(--muted)}
+    .profile-summary{
+      margin-top:18px;padding:18px 20px;border-radius:18px;
+      background:linear-gradient(135deg,#f0ecff,#f8f6ff);
+      border:1px solid #ddd5f4;line-height:1.5
+    }
+    .profile-summary b{color:#4c36aa}
+    .type-profile{display:grid;gap:13px;margin-top:14px}
+    .type-card{
+      border:1px solid var(--line);border-radius:17px;padding:15px;
+      background:#fff
+    }
+    .type-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .type-card-title{font-weight:900}
+    .type-score{font-size:24px;font-weight:900;white-space:nowrap}
+    .type-caption{font-size:12px;color:var(--muted);margin-top:3px}
+    .type-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+    .type-tag{
+      padding:6px 9px;border-radius:999px;background:#f1edf9;
+      color:#4e4562;font-size:11px;font-weight:750
+    }
+    .type-scale{margin-top:11px}
+    .type-scale-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
+    .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+    @media(max-width:760px){
+      .context-grid,.result-grid{grid-template-columns:1fr}
+      .scale{grid-template-columns:repeat(5,minmax(48px,1fr));overflow-x:auto}
+      .hero{padding:24px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <div class="eyebrow">Интерактивная методика</div>
+    <h1>Как я справляюсь, когда жизнь устраивает квест без инструкции</h1>
+    <p>Профиль копинг-стратегий по мотивам классификации Э. Хейма. Инструмент показывает не одну «главную» стратегию, а наиболее частые способы думать, переживать и действовать в разных контекстах.</p>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">1. Выберите контекст</h2>
+    <p class="section-sub">Результаты для отношений, работы и семьи сохраняются отдельно.</p>
+    <div class="context-grid" id="contextGrid"></div>
+  </section>
+
+  <section class="panel" id="testPanel">
+    <div class="toolbar">
+      <div class="progress-wrap">
+        <div class="progress-meta"><span id="progressText">0 из 78</span><span id="progressPercent">0%</span></div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <button class="btn secondary" id="clearBtn">Сбросить ответы</button>
+    </div>
+
+    <div style="margin-top:22px">
+      <h2 class="section-title" id="testTitle">Тест</h2>
+      <p class="section-sub">Оцените, насколько каждое утверждение похоже на ваше обычное поведение.</p>
+    </div>
+
+    <div class="note">Шкала: 1 — совсем не про меня · 2 — редко · 3 — иногда · 4 — часто · 5 — почти всегда.</div>
+    <div id="questions"></div>
+
+    <div class="toolbar" style="margin-top:20px">
+      <span class="small">Ответы автоматически сохраняются в браузере.</span>
+      <button class="btn" id="calculateBtn" disabled>Показать профиль</button>
+    </div>
+  </section>
+
+  <section class="panel results" id="results">
+    <div class="toolbar">
+      <div>
+        <h2 class="section-title">Ваш копинг-профиль</h2>
+        <p class="section-sub" id="resultContext"></p>
+      </div>
+      <button class="btn secondary" id="backBtn">Вернуться к ответам</button>
+    </div>
+
+    <div class="result-grid" style="margin-top:18px">
+      <div>
+        <div class="metric">
+          <b>Индекс адаптивности</b>
+          <strong id="adaptiveIndex">—</strong>
+          <div class="small">Доля баллов, приходящаяся на адаптивные стратегии.</div>
+        </div>
+        <div id="categoryBars"></div>
+      </div>
+      <div class="metric">
+        <b>Профиль по типам реакции</b>
+        <div class="small" style="margin-top:4px">Средняя частота использования стратегий каждого типа.</div>
+        <div class="type-profile" id="typeProfile"></div>
+      </div>
+    </div>
+
+    <div class="profile-summary" id="profileSummary"></div>
+
+    <h3 style="margin:24px 0 8px">Наиболее частые стратегии</h3>
+    <div id="topStrategies"></div>
+
+    <h3 style="margin:24px 0 8px">Полный рейтинг</h3>
+    <div id="allStrategies"></div>
+
+    <div class="note">Это самооценочный инструмент, а не клиническая диагностика. Высокий балл не означает, что стратегия «хорошая» или «плохая» во всех обстоятельствах: полезность зависит от ситуации, частоты и последствий.</div>
+  </section>
+
+  <div class="footer">Версия 1.0 · Все данные хранятся только в вашем браузере</div>
+</div>
+
+<script>
+const contexts = {
+  relationships:{icon:"❤️",title:"Личные отношения",desc:"Партнёр, свидания, близость, конфликты",prefix:"В сложной ситуации с партнёром"},
+  work:{icon:"💼",title:"Работа",desc:"Задачи, коллеги, руководитель, дедлайны",prefix:"В сложной рабочей ситуации"},
+  family:{icon:"👨‍👩‍👧",title:"Семья",desc:"Родители, родственники, семейные конфликты",prefix:"В сложной ситуации в семье"}
+};
+
+const strategies = [
+ {name:"Проблемный анализ",type:"Когнитивная",adapt:"Адаптивная",desc:"Анализ трудностей и поиск возможных решений.",items:["я стараюсь понять причины происходящего","я разбираю ситуацию на отдельные части","я ищу конкретные варианты решения"]},
+ {name:"Установка собственной ценности",type:"Когнитивная",adapt:"Адаптивная",desc:"Опора на самооценку и веру в свои ресурсы.",items:["я напоминаю себе, что способен справиться","я опираюсь на свои сильные стороны","я стараюсь не обесценивать себя из-за трудностей"]},
+ {name:"Сохранение самообладания",type:"Когнитивная",adapt:"Адаптивная",desc:"Сохранение контроля и стремление не показывать растерянность.",items:["я стараюсь сохранять ясную голову","я сдерживаю импульсивную реакцию","я сначала успокаиваюсь, а потом действую"]},
+ {name:"Относительность",type:"Когнитивная",adapt:"Относительная",desc:"Снижение остроты переживания через сравнение.",items:["я напоминаю себе, что бывают проблемы серьёзнее","я сравниваю ситуацию с более тяжёлыми случаями","я стараюсь увидеть, что это не катастрофа"]},
+ {name:"Придание смысла",type:"Когнитивная",adapt:"Относительная",desc:"Поиск смысла и личностного роста в трудностях.",items:["я ищу, чему эта ситуация может меня научить","я воспринимаю трудность как возможность измениться","я стараюсь найти в происходящем личный смысл"]},
+ {name:"Религиозность",type:"Когнитивная",adapt:"Относительная",desc:"Опора на веру или духовные убеждения.",items:["я обращаюсь к вере или духовным практикам","я думаю, что происходящее имеет высший смысл","я ищу поддержку в религиозных убеждениях"]},
+ {name:"Игнорирование",type:"Когнитивная",adapt:"Относительная",desc:"Умышленное снижение внимания к проблеме.",items:["я стараюсь не придавать ситуации значения","я переключаю внимание и не думаю о проблеме","я веду себя так, будто ничего серьёзного не произошло"]},
+ {name:"Диссимуляция",type:"Когнитивная",adapt:"Относительная",desc:"Преуменьшение значимости проблемы.",items:["я убеждаю себя, что проблема несущественна","я думаю, что в целом всё хорошо","я преуменьшаю возможные последствия"]},
+ {name:"Смирение",type:"Когнитивная",adapt:"Дезадаптивная",desc:"Пассивное принятие без попыток повлиять на ситуацию.",items:["я думаю, что ничего изменить нельзя","я просто принимаю происходящее как неизбежное","я отказываюсь от попыток повлиять на ситуацию"]},
+ {name:"Растерянность",type:"Когнитивная",adapt:"Дезадаптивная",desc:"Неверие в свои ресурсы и непонимание, что делать.",items:["я не понимаю, что делать дальше","я чувствую, что не смогу справиться","я теряюсь и не могу выбрать решение"]},
+
+ {name:"Оптимизм",type:"Эмоциональная",adapt:"Адаптивная",desc:"Активная вера в наличие выхода.",items:["я сохраняю веру, что выход найдётся","я чувствую надежду на улучшение","я поддерживаю в себе уверенность в хорошем исходе"]},
+ {name:"Протест",type:"Эмоциональная",adapt:"Адаптивная",desc:"Активное несогласие как энергия для действия.",items:["я ощущаю внутренний протест против несправедливости","моё возмущение даёт мне силы действовать","я не готов молча соглашаться с происходящим"]},
+ {name:"Эмоциональная разрядка",type:"Эмоциональная",adapt:"Относительная",desc:"Снижение напряжения через выражение эмоций.",items:["я даю себе выплеснуть эмоции","я плачу, выговариваюсь или иным способом разряжаюсь","я позволяю себе открыто пережить напряжение"]},
+ {name:"Пассивная кооперация",type:"Эмоциональная",adapt:"Относительная",desc:"Передача части ответственности и доверие другим.",items:["я рассчитываю, что другие помогут справиться","я принимаю поддержку, не пытаясь всё контролировать","я позволяю другим временно взять инициативу"]},
+ {name:"Подавление эмоций",type:"Эмоциональная",adapt:"Дезадаптивная",desc:"Запрет на переживание и выражение чувств.",items:["я запрещаю себе чувствовать сильные эмоции","я скрываю переживания даже от самого себя","я стараюсь полностью подавить эмоциональную реакцию"]},
+ {name:"Покорность",type:"Эмоциональная",adapt:"Дезадаптивная",desc:"Беспомощность и отказ от борьбы.",items:["я впадаю в состояние безнадёжности","я чувствую, что бороться бессмысленно","я эмоционально сдаюсь"]},
+ {name:"Самообвинение",type:"Эмоциональная",adapt:"Дезадаптивная",desc:"Возложение вины преимущественно на себя.",items:["я считаю себя главным виновником проблемы","я долго ругаю себя за произошедшее","я думаю, что получил трудности по заслугам"]},
+ {name:"Агрессивность",type:"Эмоциональная",adapt:"Дезадаптивная",desc:"Сброс напряжения через злость на других.",items:["я срываю раздражение на других","я становлюсь резким или агрессивным","я выражаю напряжение через злость"]},
+
+ {name:"Сотрудничество",type:"Поведенческая",adapt:"Адаптивная",desc:"Совместное преодоление трудностей со значимыми людьми.",items:["я обсуждаю проблему и ищу совместное решение","я привлекаю других к активному решению","я стараюсь действовать вместе, а не в одиночку"]},
+ {name:"Обращение",type:"Поведенческая",adapt:"Адаптивная",desc:"Поиск совета, информации или поддержки.",items:["я прошу совета у человека, которому доверяю","я ищу эмоциональную поддержку","я обращаюсь к специалисту или более опытному человеку"]},
+ {name:"Альтруизм",type:"Поведенческая",adapt:"Адаптивная",desc:"Забота о других как способ справляться со своими трудностями.",items:["я переключаюсь на помощь другим","я забочусь о близких, чтобы почувствовать опору","я делаю что-то полезное для другого человека"]},
+ {name:"Отвлечение",type:"Поведенческая",adapt:"Относительная",desc:"Погружение в приятное занятие для временного снижения напряжения.",items:["я переключаюсь на хобби или приятное занятие","я временно отвлекаюсь, чтобы восстановить силы","я занимаю себя чем-то, что помогает не зацикливаться"]},
+ {name:"Компенсация",type:"Поведенческая",adapt:"Относительная",desc:"Временное снятие напряжения через еду, покупки, алкоголь и подобное.",items:["я снимаю напряжение едой, покупками или другими удовольствиями","я ищу быстрое облегчение через привычные способы комфорта","я компенсирую неприятные чувства приятными ощущениями"]},
+ {name:"Конструктивная активность",type:"Поведенческая",adapt:"Относительная",desc:"Новая деятельность, путешествие или реализация давней мечты.",items:["я начинаю новое дело, чтобы восстановиться","я планирую поездку или перемену обстановки","я направляю энергию в проект, который давно хотел реализовать"]},
+ {name:"Активное избегание",type:"Поведенческая",adapt:"Дезадаптивная",desc:"Сознательный уход от мыслей и действий, связанных с проблемой.",items:["я избегаю разговоров и действий, связанных с проблемой","я стараюсь как можно дольше не возвращаться к ситуации","я откладываю решение, чтобы не сталкиваться с неприятными чувствами"]},
+ {name:"Отступление",type:"Поведенческая",adapt:"Дезадаптивная",desc:"Изоляция и отказ от контактов и решения.",items:["я закрываюсь от людей","я прекращаю активные попытки решить проблему","я ухожу в изоляцию и минимизирую контакты"]}
+];
+
+let currentContext = localStorage.getItem("heim_context") || "relationships";
+let answers = JSON.parse(localStorage.getItem("heim_answers") || "{}");
+
+function key(ctx,sIndex,iIndex){ return `${ctx}_${sIndex}_${iIndex}`; }
+
+function renderContexts(){
+  const grid=document.getElementById("contextGrid");
+  grid.innerHTML="";
+  Object.entries(contexts).forEach(([id,c])=>{
+    const b=document.createElement("button");
+    b.className="context-btn"+(id===currentContext?" active":"");
+    b.innerHTML=`<b>${c.icon} ${c.title}</b><span>${c.desc}</span>`;
+    b.onclick=()=>{currentContext=id;localStorage.setItem("heim_context",id);renderContexts();renderQuestions();window.scrollTo({top:document.getElementById("testPanel").offsetTop-12,behavior:"smooth"})};
+    grid.appendChild(b);
+  });
+}
+
+function renderQuestions(){
+  document.getElementById("testTitle").textContent=`Тест: ${contexts[currentContext].title}`;
+  const wrap=document.getElementById("questions");
+  wrap.innerHTML="";
+  let qn=0;
+  strategies.forEach((s,si)=>{
+    s.items.forEach((item,ii)=>{
+      qn++;
+      const q=document.createElement("div");
+      q.className="question";
+      const k=key(currentContext,si,ii);
+      q.innerHTML=`
+        <div class="q-meta"><span>${qn} / ${strategies.length*3}</span><span>${s.type}</span></div>
+        <div class="q-text">${contexts[currentContext].prefix} ${item}.</div>
+        <div class="scale">
+          ${[1,2,3,4,5].map(v=>`
+            <label><input type="radio" name="${k}" value="${v}" ${answers[k]==v?"checked":""}>
+              <strong>${v}</strong><span>${["Совсем не про меня","Редко","Иногда","Часто","Почти всегда"][v-1]}</span>
+            </label>`).join("")}
+        </div>`;
+      q.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",e=>{
+        answers[k]=Number(e.target.value);
+        localStorage.setItem("heim_answers",JSON.stringify(answers));
+        updateProgress();
+      }));
+      wrap.appendChild(q);
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const total=strategies.length*3;
+  let done=0;
+  strategies.forEach((s,si)=>s.items.forEach((_,ii)=>{if(answers[key(currentContext,si,ii)])done++}));
+  const pct=Math.round(done/total*100);
+  document.getElementById("progressText").textContent=`${done} из ${total}`;
+  document.getElementById("progressPercent").textContent=`${pct}%`;
+  document.getElementById("progressBar").style.width=pct+"%";
+  document.getElementById("calculateBtn").disabled=done<total;
+}
+
+document.getElementById("clearBtn").onclick=()=>{
+  if(!confirm(`Сбросить все ответы для раздела «${contexts[currentContext].title}»?`))return;
+  Object.keys(answers).forEach(k=>{if(k.startsWith(currentContext+"_"))delete answers[k]});
+  localStorage.setItem("heim_answers",JSON.stringify(answers));
+  renderQuestions();
+};
+
+function avg(arr){return arr.reduce((a,b)=>a+b,0)/arr.length}
+function scoreClass(a){return a==="Адаптивная"?"adaptive":a==="Относительная"?"relative":"maladaptive"}
+function colorFor(a){return a==="Адаптивная"?"#4f9d69":a==="Относительная"?"#d3a62f":"#b86478"}
+
+document.getElementById("calculateBtn").onclick=showResults;
+document.getElementById("backBtn").onclick=()=>{
+  document.getElementById("results").style.display="none";
+  document.getElementById("testPanel").style.display="block";
+  window.scrollTo({top:document.getElementById("testPanel").offsetTop-10,behavior:"smooth"});
+};
+
+function showResults(){
+  const scores=strategies.map((s,si)=>({
+    ...s,
+    score:avg(s.items.map((_,ii)=>answers[key(currentContext,si,ii)]))
+  })).sort((a,b)=>b.score-a.score);
+
+  // We compare category averages rather than raw sums so categories with
+  // more strategies do not automatically receive a larger share.
+  const categoryMeans={};
+  ["Адаптивная","Относительная","Дезадаптивная"].forEach(category=>{
+    categoryMeans[category]=avg(scores.filter(s=>s.adapt===category).map(s=>s.score));
+  });
+  const categoryMeanSum=Object.values(categoryMeans).reduce((a,b)=>a+b,0);
+  const shares={};
+  Object.keys(categoryMeans).forEach(k=>shares[k]=categoryMeans[k]/categoryMeanSum*100);
+
+  document.getElementById("adaptiveIndex").textContent=`${Math.round(shares["Адаптивная"])}%`;
+  document.getElementById("resultContext").textContent=`Контекст: ${contexts[currentContext].title}`;
+
+  const cat=document.getElementById("categoryBars");
+  cat.innerHTML="";
+  ["Адаптивная","Относительная","Дезадаптивная"].forEach(k=>{
+    const title=k==="Относительная" ? "Относительно адаптивные" : k+" стратегии";
+    cat.innerHTML+=`<div class="bar-row">
+      <div class="bar-head">
+        <span>${title}</span>
+        <b>${shares[k].toFixed(1)}%</b>
+      </div>
+      <div class="bar"><div style="width:${shares[k]}%;background:${colorFor(k)}"></div></div>
+      <div class="small" style="margin-top:5px">Средняя частота: ${categoryMeans[k].toFixed(1)} из 5</div>
+    </div>`;
+  });
+
+  const cardHTML=(s,rank)=>`<div class="strategy-card">
+    <div class="strategy-top">
+      <div>
+        <b>${rank ? rank+". " : ""}${s.name}</b>
+        <div class="small">${s.type} · ${s.desc}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="badge ${scoreClass(s.adapt)}">${s.adapt}</span>
+        <div style="font-size:22px;font-weight:900;margin-top:7px">${s.score.toFixed(1)}</div>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <div style="width:${s.score/5*100}%;background:${colorFor(s.adapt)}"></div>
+    </div>
+  </div>`;
+
+  document.getElementById("topStrategies").innerHTML=scores.slice(0,5).map((s,i)=>cardHTML(s,i+1)).join("");
+  document.getElementById("allStrategies").innerHTML=scores.map((s,i)=>cardHTML(s,i+1)).join("");
+
+  // Make the result block measurable and visible before rendering its contents.
+  document.getElementById("testPanel").style.display="none";
+  document.getElementById("results").style.display="block";
+
+  renderTypeProfile(scores);
+  renderProfileSummary(scores);
+
+  window.scrollTo({top:document.getElementById("results").offsetTop-10,behavior:"smooth"});
+}
+
+function renderTypeProfile(scores){
+  const typeDescriptions={
+    "Когнитивная":"Как вы осмысляете ситуацию",
+    "Эмоциональная":"Как вы проживаете чувства",
+    "Поведенческая":"Что вы делаете на практике"
+  };
+  const typeIcons={
+    "Когнитивная":"🧠",
+    "Эмоциональная":"💜",
+    "Поведенческая":"🧭"
+  };
+
+  const container=document.getElementById("typeProfile");
+  container.innerHTML="";
+
+  ["Когнитивная","Эмоциональная","Поведенческая"].forEach(type=>{
+    const typeScores=scores.filter(s=>s.type===type).sort((a,b)=>b.score-a.score);
+    const mean=avg(typeScores.map(s=>s.score));
+    const top=typeScores.slice(0,3);
+
+    const card=document.createElement("div");
+    card.className="type-card";
+    card.innerHTML=`
+      <div class="type-card-head">
+        <div>
+          <div class="type-card-title">${typeIcons[type]} ${type.replace("ая","ый стиль")}</div>
+          <div class="type-caption">${typeDescriptions[type]}</div>
+        </div>
+        <div class="type-score">${mean.toFixed(1)}<span class="small"> / 5</span></div>
+      </div>
+      <div class="type-scale">
+        <div class="bar"><div style="width:${mean/5*100}%;background:#7057d9"></div></div>
+        <div class="type-scale-labels"><span>используется редко</span><span>используется часто</span></div>
+      </div>
+      <div class="type-tags">
+        ${top.map(s=>`<span class="type-tag">${s.name} · ${s.score.toFixed(1)}</span>`).join("")}
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function renderProfileSummary(scores){
+  const types=["Когнитивная","Эмоциональная","Поведенческая"].map(type=>{
+    const group=scores.filter(s=>s.type===type);
+    return {type,score:avg(group.map(s=>s.score))};
+  }).sort((a,b)=>b.score-a.score);
+
+  const leadingType=types[0];
+  const top=scores[0];
+  const adaptiveTop=scores.filter(s=>s.adapt==="Адаптивная")[0];
+  const riskTop=scores.filter(s=>s.adapt==="Дезадаптивная")[0];
+
+  const typeText={
+    "Когнитивная":"осмысливать и анализировать происходящее",
+    "Эмоциональная":"проживать ситуацию через эмоциональную реакцию",
+    "Поведенческая":"переходить к конкретным действиям"
+  };
+
+  let riskSentence="";
+  if(riskTop.score>=3.5){
+    riskSentence=` Из менее полезных при чрезмерном использовании способов заметнее всего проявляется <b>${riskTop.name}</b> (${riskTop.score.toFixed(1)} из 5).`;
+  }else{
+    riskSentence=` Выраженно доминирующих дезадаптивных стратегий в этом профиле не видно.`;
+  }
+
+  document.getElementById("profileSummary").innerHTML=
+    `В этом контексте вы прежде всего склонны <b>${typeText[leadingType.type]}</b>. `+
+    `Самая частая стратегия — <b>${top.name}</b> (${top.score.toFixed(1)} из 5), `+
+    `а наиболее заметная адаптивная опора — <b>${adaptiveTop.name}</b> (${adaptiveTop.score.toFixed(1)} из 5).`+
+    riskSentence;
+}
+
+renderContexts();
+renderQuestions();
+</script>
+</body>
+</html>
